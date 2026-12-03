@@ -74,9 +74,9 @@ h1 span{color:var(--text);font-weight:400}
 {
 const I18N={
   es:{tag:'Taller de dibujo',c1t:'Lienzo',c1d:'Dibujá en la pantalla con lápices, lapicera, tinta china, óleo y acuarela.',c1b:'Abrir el lienzo',
-      c2t:'Modelos 3D',c2d:'Girá el modelo, mové la luz y copialo en el papel: tetera, manzana y cabeza.',c2b:'Abrir los modelos'},
+      c2t:'Modelos 3D',c2d:'Girá el modelo, mové la luz y copialo en el papel: tetera, manzana, cabeza y matrioshka.',c2b:'Abrir los modelos'},
   ru:{tag:'Мастерская рисунка',c1t:'Холст',c1d:'Рисуйте на экране карандашами, ручкой, тушью, маслом и акварелью.',c1b:'Открыть холст',
-      c2t:'3D-модели',c2d:'Вращайте модель, двигайте свет и рисуйте её на бумаге: чайник, яблоко и голова.',c2b:'Открыть модели'}
+      c2t:'3D-модели',c2d:'Вращайте модель, двигайте свет и рисуйте её на бумаге: чайник, яблоко, голова и матрёшка.',c2b:'Открыть модели'}
 };
 let store={};try{store=JSON.parse(localStorage.getItem('faderarte.cfg')||'{}')||{};}catch(e){}
 let lang=I18N[store.lang]?store.lang:((navigator.language||'').toLowerCase().startsWith('ru')?'ru':'es');
