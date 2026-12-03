@@ -1,6 +1,19 @@
 # Faderarte
 
-Programa para dibujar en el navegador, al estilo sketchbook. Interfaz en **español** y **ruso** (botones ES / RU). Es una sola página (`index.html`), sin nada que instalar.
+Taller de dibujo en el navegador. Interfaz en **español** y **ruso** (botones ES / RU). Sin nada que instalar.
+
+- `index.html`: página principal, con dos entradas.
+- `lienzo.html`: el **Lienzo**, programa para dibujar al estilo sketchbook.
+- `modelos.html`: **Modelos 3D** (tetera, manzana y cabeza) para girar, iluminar y copiar en el papel.
+
+## Modelos 3D
+- Arrastrá para girar el modelo; rueda o pellizco para el zoom.
+- «Mover luz»: arrastrá para cambiar la dirección de la luz. También hay controles de dirección, altura, intensidad y luz de relleno, y luces predefinidas (clásica 3/4, lateral, frontal, cenital, contraluz, desde abajo).
+- Vista realista o **Valores (3 tonos)**: luz, media tinta y sombra, para estudiar el claroscuro.
+- Material en color o yeso blanco, sombra proyectada, suelo y giro automático.
+- Se puede abrir un modelo directo: `modelos.html#teapot`, `#apple` o `#head`.
+
+# Lienzo
 
 ## Herramientas
 - **Lápiz** (B): grafito 2H, H, HB, 2B, 4B, 6B, 8B, lápiz de color y carbonilla, con textura de papel.
