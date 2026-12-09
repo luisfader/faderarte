@@ -64,3 +64,22 @@ Abrilo en https://luisfader.github.io/faderarte/escultor/
 - Formato propio `.faderescultor`. También abre `.obj` y `.stl`.
 - **Exportar**: OBJ, STL (para imprimir en 3D) o PNG. Autoguardado interno cada 15 s.
 - Usa [three.js](https://threejs.org) (licencia MIT), incluido en `escultor/three.min.js`.
+
+# Faderarte urbano
+
+Juego para construir ciudades, en la carpeta `urbano/`. App aparte, también se instala en el móvil.
+
+Abrilo en https://luisfader.github.io/faderarte/urbano/
+
+## Cómo se usa
+- Elegí algo en la barra de abajo y tocá el pasto. Arrastrá el dedo para hacer calles largas o plantar muchos árboles.
+- **Calle**, **Casa**, **Edificio**, **Rascacielos**, **Tienda**, **Árboles**, **Plaza** y **Agua**. Las calles se unen solas (esquinas, cruces con senda peatonal) y las casas miran a la calle.
+- Tocá un edificio otra vez con la misma herramienta para cambiarle el color y la altura.
+- **Borrar** quita lo que toques. **Mover** desplaza la ciudad con un dedo.
+- Dos dedos: mover, girar y acercar. Botones ⟲ ⟳ + − a la derecha. Con mouse: botón derecho gira, rueda acerca.
+- Por las calles andan autos. **Día / Noche**: de noche se prenden las ventanas.
+- Contador de habitantes arriba a la izquierda.
+
+## Archivos
+- Se guarda solo en el navegador. **Guardar** / **Abrir** usan archivos `.faderurbano`. **Foto** guarda una imagen PNG.
+- Usa [three.js](https://threejs.org) (licencia MIT), incluido en `urbano/three.min.js`.
