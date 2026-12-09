@@ -1,18 +1,13 @@
 # Faderarte
 
-Taller de dibujo en el navegador. Interfaz en **español** y **ruso** (botones ES / RU). Sin nada que instalar.
+Taller de dibujo en el navegador. Interfaz en **español** y **ruso** (botones ES / RU). Se puede instalar como app en el móvil.
 
-- `index.html`: página principal, con dos entradas.
-- `lienzo.html`: el **Lienzo**, programa para dibujar al estilo sketchbook.
-- `modelos.html`: **Modelos 3D** (tetera, manzana, cabeza y matrioshka) para girar, iluminar y copiar en el papel.
+Abrilo en https://luisfader.github.io/faderarte/
 
-## Modelos 3D
-- Arrastrá para girar el modelo; rueda o pellizco para el zoom.
-- «Mover luz»: arrastrá para cambiar la dirección de la luz. También hay controles de dirección, altura, intensidad y luz de relleno, y luces predefinidas (clásica 3/4, lateral, frontal, cenital, contraluz, desde abajo).
-- Vista realista o **Valores (3 tonos)**: luz, media tinta y sombra, para estudiar el claroscuro.
-- Material en color o yeso blanco, sombra proyectada, suelo y giro automático.
-- Se puede abrir un modelo directo: `modelos.html#teapot`, `#apple`, `#head` o `#matrioshka`.
-- **Matrioshka** pintada en estilo Jojloma (Хохлома): fondo negro laqueado, ramas doradas, bayas y frutillas rojas, y la cara en un marco rojo con puntos dorados.
+## Instalar en el móvil
+- **Android (Chrome)**: abrí la página y tocá «Instalar app» (o menú ⋮ → «Instalar aplicación» / «Agregar a la pantalla principal»).
+- **iPhone / iPad (Safari)**: botón Compartir → «Agregar a pantalla de inicio».
+- Una vez instalada se abre a pantalla completa, con su propio ícono, y funciona sin conexión.
 
 # Lienzo
 
