@@ -86,18 +86,24 @@ Abrilo en https://luisfader.github.io/faderarte/urbano/
 
 # Faderarte dibujo
 
-Página de dibujo sencilla, en la carpeta `dibujo/`. App aparte, también se instala en el móvil.
+Página de dibujo sencilla, en la carpeta `dibujo/`. App aparte, también se instala en el móvil, con su propio ícono: el Zorrito sobre la loma de Verdegrado, bajo el cielo noche.
 
 Abrilo en https://luisfader.github.io/faderarte/dibujo/
 
 ## Herramientas
 - **Lápiz** (P), **Pincel** (B, con presión si usás lápiz óptico), **Rotulador** (M, translúcido), **Aerógrafo** (A) y **Borrador** (E).
 - **Línea** (L), **Rectángulo** (R) y **Elipse** (O), con borde o rellenas. Con Mayús salen cuadrados y círculos perfectos.
-- **Cubo de relleno** (F) y **Cuentagotas** (I).
+- **Cubo de relleno** (F), **Cuentagotas** (I) y **Mano** (H) para mover el lienzo.
 - Grosor (teclas `[` `]`) y opacidad.
+- **Ocultar** (o la tecla Tab) esconde las herramientas y la paleta para dibujar con todo el lienzo; el botón «Herramientas» las vuelve a mostrar.
+
+## Zoom
+- Dos dedos: acercar, alejar y mover. Con mouse: la rueda acerca y aleja; barra espaciadora o botón del medio para mover.
+- Botones − / + abajo a la derecha; tocá el porcentaje (o la tecla `0`) para ajustar el lienzo a la pantalla.
 
 ## Colores
-- Muestrario en tarjetas, como una guía de color de imprenta: Esenciales, Pastel, Tierras, Vivos, Piel y Mar y cielo. Nombres y códigos propios, no oficiales.
+- **Mis novelas**: Verdegrado (claro y hondo), Natalia Verdegrado, Cielo noche, Cielo noche estrellado, Luna de cielo noche, Zorrito (pecho y hocico) y Sinea de noche (y su brillo).
+- Además: Esenciales, Pastel, Tierras, Vivos, Piel y Mar y cielo, en tarjetas como una guía de color de imprenta. Nombres y códigos propios (FA 001…), no oficiales.
 - Selector para cualquier color y fila de colores recientes.
 
 ## Archivos
