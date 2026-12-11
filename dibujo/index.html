@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Estudio de dibujo</title>
+<meta name="claude:search" content="Una página de dibujo libre en el navegador con lápiz, pincel, rotulador, aerógrafo, borrador, formas, cubo de relleno y cuentagotas. Debajo del lienzo hay un muestrario de colores en tarjetas, al estilo de una guía de color de imprenta, con nombre y código en cada tarjeta. Tiene deshacer, rehacer, guardado automático y exportar a PNG. Parecido a Paint o a un bloc de bocetos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2a2c31">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller tranquilo y preciso, la herramienta ocupa todo.
+   IDEA: un abanico de guía de color de imprenta junto a una hoja de papel.
+   PICTURE: el propio lienzo blanco, grande, con las tarjetas de color debajo.
+   COLOUR and TYPE: gris grafito y papel blanco; el acento es el color elegido. Archivo + Archivo Narrow.
+   LAYOUT: barra superior, herramientas en columna (fila en móvil), lienzo, ajustes y muestrario abajo. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e6e3,#17181a);--panel:light-dark(#fbfbfa,#222326);--ink:light-dark(#151617,#ededeb);--mute:light-dark(#6b6c6e,#9a9b9e);--line:light-dark(#d2d2ce,#34363a);--cur:#0f4c81}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cur);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:8px max(2vw,10px);background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:20px;font-weight:800;margin:0 auto 0 0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+header h1 i{width:18px;height:26px;border-radius:3px;background:var(--cur);box-shadow:inset 0 -8px 0 #fff;border:1px solid var(--line)}
+.ab{height:44px;min-width:44px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ab:hover{background:var(--bg)}.ab:disabled{opacity:.35;cursor:default}
+.ab span{font-size:14px;font-weight:600}
+@media(max-width:600px){.ab span{display:none}header h1{font-size:17px}}
+</style>
+<header>
+  <h1><i></i>Estudio de dibujo</h1>
+  <button class="ab" id="undo" title="Deshacer (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="ab" id="redo" title="Rehacer (Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="ab" id="clear" title="Borrar todo"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Limpiar</span></button>
+  <button class="ab" id="save" title="Guardar como imagen"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg><span>Guardar</span></button>
+</header>
+
+<style>
+main{flex:1;display:flex;min-height:0}
+.tools{display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
+.tb{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;position:relative}
+.tb:hover{background:var(--bg)}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.tools hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.stage{flex:1;position:relative;padding:12px;min-height:0}
+.paper{position:absolute;inset:12px;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.10);overflow:hidden}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#cv{cursor:crosshair}
+.hint{position:absolute;left:24px;bottom:22px;font-size:13px;color:#8a8b8d;pointer-events:none}
+@media(max-width:600px){main{flex-direction:column}.tools{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}.tools hr{border-top:0;border-left:1px solid var(--line);margin:6px 2px}.tb{flex:none;width:44px;height:44px}.stage{padding:8px}.paper{inset:8px}}
+</style>
+<main>
+  <nav class="tools" id="tools" aria-label="Herramientas"></nav>
+  <div class="stage">
+    <div class="paper"><canvas id="cv"></canvas><canvas id="ov" style="pointer-events:none"></canvas><div class="hint" id="hint">Dibuja con el dedo, el lápiz o el ratón</div></div>
+  </div>
+</main>
+
+<style>
+.dock{background:var(--panel);border-top:1px solid var(--line);flex:none}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px max(2vw,10px)}
+.cur{display:flex;align-items:center;gap:10px}
+.cur label{position:relative;width:44px;height:44px;border-radius:10px;background:var(--cur);border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.cur input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.cur b{display:block;font-size:14px}.cur small{font:500 13px "Archivo Narrow",sans-serif;color:var(--mute)}
+.rng{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.rng input{width:120px;accent-color:var(--cur);height:28px}
+.rng output{width:3.2em;font:600 13px "Archivo Narrow",sans-serif;color:var(--ink);text-align:right}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-height:44px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--cur)}
+.recent{display:flex;gap:6px;margin-left:auto}
+.recent button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:0 max(2vw,10px);overflow-x:auto}
+.tabs button{flex:none;height:36px;padding:0 12px;border-radius:18px;font-size:14px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.fan{display:flex;gap:10px;overflow-x:auto;padding:10px max(2vw,10px) 14px;scroll-snap-type:x proximity}
+.chip{flex:none;width:86px;scroll-snap-align:start;background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);text-align:left;padding:0;overflow:hidden;transition:transform .15s}
+.chip:hover{transform:translateY(-3px)}
+.chip i{display:block;height:62px}
+.chip span{display:block;padding:5px 7px 6px;color:#151617}
+.chip b{display:block;font:600 11px/1.15 Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{font:500 11px "Archivo Narrow",sans-serif;color:#6b6c6e}
+.chip[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px;transform:translateY(-3px)}
+.note{font-size:12px;color:var(--mute);padding:0 max(2vw,10px) 8px;margin:0}
+@media(max-width:600px){.rng input{width:90px}.recent{margin-left:0}.chip{width:74px}.chip i{height:50px}}
+</style>
+<section class="dock">
+  <div class="set">
+    <div class="cur"><label title="Elegir cualquier color"><input type="color" id="pick" value="#0f4c81"></label><div><b id="cname">Azul abismo</b><small id="ccode">DB 19-4052 · #0F4C81</small></div></div>
+    <div class="rng">Grosor <input type="range" id="size" min="1" max="80" value="6"><output id="sizeO">6 px</output></div>
+    <div class="rng">Opacidad <input type="range" id="alpha" min="5" max="100" value="100"><output id="alphaO">100 %</output></div>
+    <label class="tog"><input type="checkbox" id="fill"> Formas rellenas</label>
+    <div class="recent" id="recent" aria-label="Colores recientes"></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="fan" id="fan"></div>
+  <p class="note">Muestrario propio inspirado en las guías de color de imprenta; nombres y códigos son inventados, no oficiales.</p>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.box{background:var(--panel);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.box h2{margin:0 0 6px;font-size:20px}.box p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.box img{width:100%;border-radius:6px;border:1px solid var(--line);background:#fff}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);font-weight:600}
+.btn.p{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style>
+<div class="modal" id="mSave"><div class="box"><h2>Tu dibujo</h2><p>Mantén pulsada la imagen (móvil) o haz clic derecho → «Guardar imagen como…» (ordenador).</p><img id="outImg" alt="Tu dibujo exportado"><div class="row"><a class="btn" id="dl" download="dibujo.png" style="display:inline-flex;align-items:center;text-decoration:none">Descargar PNG</a><button class="btn p" data-close>Listo</button></div></div></div>
+<div class="modal" id="mClear"><div class="box"><h2>¿Borrar todo el lienzo?</h2><p>Podrás recuperarlo con Deshacer.</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" id="doClear">Borrar</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=(d)=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const TOOLS=[
+ ['pencil','Lápiz','P',P('<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>')],
+ ['brush','Pincel','B',P('<path d="M14 4l6 6-7 7-6-6z"/><path d="M7 11c-3 0-4 3-4 6 0 1 0 3-1 3h5c3 0 4-2 4-5"/>')],
+ ['marker','Rotulador','M',P('<path d="M15 3l6 6-9 9H6v-6z"/><path d="M6 18l-3 3"/>')],
+ ['spray','Aerógrafo','A',P('<rect x="6" y="9" width="8" height="12" rx="2"/><path d="M8 9V6h4v3M17 5h.01M20 3h.01M20 7h.01M17 9h.01"/>')],
+ ['eraser','Borrador','E',P('<path d="M3 16l9-9 6 6-6 6H7z"/><path d="M12 19h9"/>')],
+ '-',
+ ['line','Línea','L',P('<path d="M5 19L19 5"/>')],
+ ['rect','Rectángulo','R',P('<rect x="4" y="6" width="16" height="12" rx="1"/>')],
+ ['ellipse','Elipse','O',P('<ellipse cx="12" cy="12" rx="8" ry="6"/>')],
+ '-',
+ ['fill','Cubo de relleno','F',P('<path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4"/>')],
+ ['picker','Cuentagotas','I',P('<path d="M14 6l4 4M4 20l2-1 9-9-4-4-9 9z"/><path d="M15 3l6 6-2 2-6-6z"/>')]
+];
+const PAL={
+ 'Esenciales':[['Blanco nube','11-0601','#F4F5F0'],['Gris niebla','14-4102','#C3C6C8'],['Grafito','18-0601','#5F6062'],['Negro tinta','19-4005','#1F2023'],['Rojo amapola','18-1662','#C8102E'],['Naranja mandarina','16-1459','#F2652A'],['Amarillo limón','13-0858','#F6D52E'],['Verde prado','16-0237','#5FA348'],['Azul abismo','19-4052','#0F4C81'],['Cian laguna','16-4535','#2AA7C8'],['Violeta uva','19-3536','#5B2C83'],['Marrón cacao','19-1218','#5A3A2B']],
+ 'Pastel':[['Rosa algodón','12-1708','#F6C7D0'],['Melocotón','13-1023','#F9C9A8'],['Vainilla','12-0712','#F5E6B3'],['Pistacho','13-0221','#CFE3B4'],['Menta','12-5408','#BDE5D5'],['Cielo de mayo','13-4411','#B8D7EE'],['Lavanda','14-3612','#CBBBE3'],['Lila suave','13-3405','#E1C9DE'],['Arena clara','13-1008','#E7D7C1'],['Coral tenue','14-1323','#F2A99A']],
+ 'Tierras':[['Terracota','17-1340','#B65A3C'],['Ocre','16-0948','#C8932F'],['Siena','18-1142','#8E4E2B'],['Oliva','18-0430','#6E6B32'],['Musgo','18-0328','#4C5B31'],['Arcilla','16-1220','#BF8C72'],['Camel','16-1336','#B88A5A'],['Café','19-1116','#4A3226'],['Piedra','15-1305','#A79C8E'],['Salvia','16-0213','#9AA58B']],
+ 'Vivos':[['Magenta eléctrico','18-2436','#E0218A'],['Fucsia','17-2627','#D6338F'],['Rojo cereza','19-1664','#A50034'],['Naranja neón','16-1364','#FF6A13'],['Amarillo sol','14-0957','#FFC20E'],['Lima ácida','14-0446','#B5D334'],['Verde esmeralda','17-5641','#009473'],['Turquesa','15-5519','#00A6A1'],['Azul rey','19-3955','#2E3B9E'],['Ultravioleta','18-3838','#5F4B8B']],
+ 'Piel':[['Porcelana','11-1305','#F6E1D3'],['Marfil rosado','12-1206','#EFCDB8'],['Durazno','13-1015','#E3B796'],['Miel','15-1225','#C9946C'],['Canela','16-1328','#A86D4A'],['Avellana','18-1229','#7E4F35'],['Ébano cálido','19-1314','#4B2E22'],['Rubor','15-1621','#E08E8A']],
+ 'Mar y cielo':[['Espuma','11-4601','#E8F1F2'],['Agua clara','13-4809','#A8D8DC'],['Aguamarina','15-5421','#4FB3AE'],['Petróleo','18-4936','#1D6A70'],['Marino','19-3933','#1E2A4F'],['Atardecer','15-1247','#F49A6B'],['Rosa alba','14-1714','#EBA4A9'],['Azul hora','18-3943','#3B4E8C']]
+};
+const cv=$('cv'),ov=$('ov'),ctx=cv.getContext('2d',{willReadFrequently:true}),oc=ov.getContext('2d');
+let tool='pencil',color='#0F4C81',size=6,alpha=1,fillShapes=false,dpr=1,W=0,H=0;
+let undo=[],redo=[],drawing=false,start=null,last=null,snap=null,recent=[],tab='Esenciales',sprayT=null;
+
+/* herramientas */
+$('tools').innerHTML=TOOLS.map(t=>t==='-'?'<hr>':`<button class="tb" data-t="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="${t[0]===tool}">${t[3]}</button>`).join('');
+const setTool=t=>{tool=t;document.querySelectorAll('.tb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));cv.style.cursor=t==='picker'?'copy':t==='fill'?'cell':'crosshair'};
+$('tools').onclick=e=>{const b=e.target.closest('.tb');if(b)setTool(b.dataset.t)};
+
+/* paleta */
+const findName=hex=>{for(const k in PAL)for(const c of PAL[k])if(c[2].toUpperCase()===hex.toUpperCase())return c;return null};
+const renderTabs=()=>{$('tabs').innerHTML=Object.keys(PAL).map(k=>`<button data-k="${k}" aria-pressed="${k===tab}">${k}</button>`).join('')};
+const renderFan=()=>{$('fan').innerHTML=PAL[tab].map(c=>`<button class="chip" data-c="${c[2]}" aria-pressed="${c[2].toUpperCase()===color.toUpperCase()}" title="${c[0]}"><i style="background:${c[2]}"></i><span><b>${c[0]}</b><small>DB ${c[1]}</small></span></button>`).join('')};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;renderTabs();renderFan()}};
+$('fan').onclick=e=>{const b=e.target.closest('.chip');if(b)setColor(b.dataset.c)};
+const setColor=(hex,keep)=>{
+ color=hex.toUpperCase();document.documentElement.style.setProperty('--cur',color);$('pick').value=color.toLowerCase();
+ const n=findName(color);$('cname').textContent=n?n[0]:'Color libre';$('ccode').textContent=(n?'DB '+n[1]+' · ':'')+color;
+ recent=[color,...recent.filter(c=>c!==color)].slice(0,6);
+ $('recent').innerHTML=recent.map(c=>`<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
+ document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toUpperCase()===color));
+ if(!keep&&(tool==='eraser'||tool==='picker'))setTool('pencil');
+};
+$('recent').onclick=e=>{const b=e.target.closest('button');if(b)setColor(b.dataset.c)};
+$('pick').oninput=e=>setColor(e.target.value);
+$('size').oninput=e=>{size=+e.target.value;$('sizeO').textContent=size+' px'};
+$('alpha').oninput=e=>{alpha=e.target.value/100;$('alphaO').textContent=e.target.value+' %'};
+$('fill').onchange=e=>fillShapes=e.target.checked;
+
+/* lienzo */
+const resize=()=>{
+ const r=cv.getBoundingClientRect();if(!r.width)return;
+ const nd=Math.min(devicePixelRatio||1,2),nw=Math.round(r.width*nd),nh=Math.round(r.height*nd);if(nw===W&&nh===H)return;
+ const old=W?cv.toDataURL():null;dpr=nd;W=nw;H=nh;undo=[];redo=[];ui();
+ for(const c of [cv,ov]){c.width=W;c.height=H}
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ if(old){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0);im.src=old}
+};
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr,p:e.pressure||.5}};
+const push=()=>{undo.push(ctx.getImageData(0,0,W,H));if(undo.length>30)undo.shift();redo=[];ui()};
+const ui=()=>{$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;$('hint').style.display=undo.length?'none':''};
+const store=()=>{try{localStorage.setItem('dibujo-v1',cv.toDataURL('image/png'))}catch(e){}};
+let storeT;const later=()=>{clearTimeout(storeT);storeT=setTimeout(store,600)};
+
+const style=(c)=>{
+ c.globalAlpha=alpha;c.strokeStyle=c.fillStyle=color;c.lineCap=c.lineJoin='round';c.globalCompositeOperation='source-over';
+ c.lineWidth=size*dpr;c.shadowBlur=0;
+ if(tool==='eraser'){c.strokeStyle='#fff';c.globalAlpha=1}
+ if(tool==='pencil')c.lineWidth=Math.max(1,size*dpr*.5);
+ if(tool==='brush'){c.shadowBlur=size*dpr*.6;c.shadowColor=color}
+ if(tool==='marker'){c.lineCap='square';c.globalAlpha=Math.min(alpha,.45)}
+};
+const spray=(x,y)=>{ctx.globalAlpha=alpha;ctx.fillStyle=color;const R=size*dpr*1.6;for(let i=0;i<size*2+10;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R;ctx.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,dpr,dpr)}};
+const shape=(c,a,b)=>{
+ c.beginPath();
+ if(tool==='line'){c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();return}
+ if(tool==='rect')c.rect(a.x,a.y,b.x-a.x,b.y-a.y);
+ else c.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,6.2832);
+ fillShapes?c.fill():c.stroke();
+};
+const hex2=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+const flood=(x,y)=>{
+ x|=0;y|=0;const img=ctx.getImageData(0,0,W,H),d=img.data,i0=(y*W+x)*4;
+ const t=[d[i0],d[i0+1],d[i0+2]],n=parseInt(color.slice(1),16),f=[n>>16&255,n>>8&255,n&255];
+ const tol=40,match=i=>Math.abs(d[i]-t[0])+Math.abs(d[i+1]-t[1])+Math.abs(d[i+2]-t[2])<=tol;
+ if(Math.abs(t[0]-f[0])+Math.abs(t[1]-f[1])+Math.abs(t[2]-f[2])<3&&alpha===1)return;
+ const seen=new Uint8Array(W*H),st=[x,y];
+ while(st.length){let py=st.pop(),px=st.pop(),k=py*W+px;
+  while(px>=0&&!seen[k]&&match(k*4)){px--;k--}px++;k++;let up=false,dn=false;
+  while(px<W&&!seen[k]&&match(k*4)){const i=k*4;seen[k]=1;
+   d[i]=d[i]+(f[0]-d[i])*alpha;d[i+1]=d[i+1]+(f[1]-d[i+1])*alpha;d[i+2]=d[i+2]+(f[2]-d[i+2])*alpha;d[i+3]=255;
+   if(py>0){const u=k-W;if(!seen[u]&&match(u*4)){if(!up){st.push(px,py-1);up=true}}else up=false}
+   if(py<H-1){const v=k+W;if(!seen[v]&&match(v*4)){if(!dn){st.push(px,py+1);dn=true}}else dn=false}
+   px++;k++}}
+ ctx.putImageData(img,0,0);
+};
+
+cv.addEventListener('pointerdown',e=>{
+ e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);
+ if(tool==='picker'){const d=ctx.getImageData(p.x|0,p.y|0,1,1).data;setColor(hex2(d[0],d[1],d[2]),true);setTool('pencil');return}
+ push();
+ if(tool==='fill'){flood(p.x,p.y);later();return}
+ drawing=true;start=last=p;
+ if(['line','rect','ellipse'].includes(tool))return;
+ if(tool==='spray'){spray(p.x,p.y);sprayT=setInterval(()=>spray(last.x,last.y),30);return}
+ style(ctx);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y);ctx.stroke();
+});
+cv.addEventListener('pointermove',e=>{
+ if(!drawing)return;const p=pos(e);
+ if(['line','rect','ellipse'].includes(tool)){oc.clearRect(0,0,W,H);style(oc);
+  let b=p;if(e.shiftKey&&tool!=='line'){const s=Math.max(Math.abs(p.x-start.x),Math.abs(p.y-start.y));b={x:start.x+Math.sign(p.x-start.x)*s,y:start.y+Math.sign(p.y-start.y)*s}}
+  shape(oc,start,b);last=b;return}
+ if(tool==='spray'){last=p;spray(p.x,p.y);return}
+ style(ctx);if(tool==='brush'&&e.pointerType==='pen')ctx.lineWidth=size*dpr*(.3+p.p*1.4);
+ const mx=(last.x+p.x)/2,my=(last.y+p.y)/2;ctx.beginPath();ctx.moveTo(last.mx??last.x,last.my??last.y);ctx.quadraticCurveTo(last.x,last.y,mx,my);ctx.stroke();
+ last={...p,mx,my};
+});
+const end=()=>{
+ if(!drawing)return;drawing=false;clearInterval(sprayT);
+ if(['line','rect','ellipse'].includes(tool)){oc.clearRect(0,0,W,H);style(ctx);shape(ctx,start,last)}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;later();
+};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+const doUndo=()=>{if(!undo.length)return;redo.push(ctx.getImageData(0,0,W,H));ctx.putImageData(undo.pop(),0,0);ui();later()};
+const doRedo=()=>{if(!redo.length)return;undo.push(ctx.getImageData(0,0,W,H));ctx.putImageData(redo.pop(),0,0);ui();later()};
+$('undo').onclick=doUndo;$('redo').onclick=doRedo;
+$('clear').onclick=()=>$('mClear').classList.add('on');
+$('doClear').onclick=()=>{push();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);$('mClear').classList.remove('on');later()};
+$('save').onclick=()=>{const u=cv.toDataURL('image/png');$('outImg').src=u;$('dl').href=u;$('mSave').classList.add('on')};
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('on')});
+
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+ if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();doRedo();return}
+ if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));
+ if(k==='['){size=Math.max(1,size-2);$('size').value=size;$('sizeO').textContent=size+' px'}
+ if(k===']'){size=Math.min(80,size+2);$('size').value=size;$('sizeO').textContent=size+' px'}
+ const t=TOOLS.find(t=>t!=='-'&&t[2].toLowerCase()===k);if(t&&!e.ctrlKey&&!e.metaKey)setTool(t[0]);
+});
+
+renderTabs();renderFan();setColor('#0F4C81');resize();ui();
+try{const s=localStorage.getItem('dibujo-v1');if(s){const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,W,H);$('hint').style.display='none'};im.src=s}}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(resize,120)});ro.observe(cv);
+}
+</script>
+</body>
+</html>
