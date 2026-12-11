@@ -83,3 +83,23 @@ Abrilo en https://luisfader.github.io/faderarte/urbano/
 ## Archivos
 - Se guarda solo en el navegador. **Guardar** / **Abrir** usan archivos `.faderurbano`. **Foto** guarda una imagen PNG.
 - Usa [three.js](https://threejs.org) (licencia MIT), incluido en `urbano/three.min.js`.
+
+# Faderarte dibujo
+
+Página de dibujo sencilla, en la carpeta `dibujo/`. App aparte, también se instala en el móvil.
+
+Abrilo en https://luisfader.github.io/faderarte/dibujo/
+
+## Herramientas
+- **Lápiz** (P), **Pincel** (B, con presión si usás lápiz óptico), **Rotulador** (M, translúcido), **Aerógrafo** (A) y **Borrador** (E).
+- **Línea** (L), **Rectángulo** (R) y **Elipse** (O), con borde o rellenas. Con Mayús salen cuadrados y círculos perfectos.
+- **Cubo de relleno** (F) y **Cuentagotas** (I).
+- Grosor (teclas `[` `]`) y opacidad.
+
+## Colores
+- Muestrario en tarjetas, como una guía de color de imprenta: Esenciales, Pastel, Tierras, Vivos, Piel y Mar y cielo. Nombres y códigos propios, no oficiales.
+- Selector para cualquier color y fila de colores recientes.
+
+## Archivos
+- Deshacer / Rehacer (Ctrl+Z / Ctrl+Y), 30 pasos. Se guarda solo en el navegador.
+- **Guardar** muestra la imagen y permite descargarla como PNG.
